@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechShop — магазин электроники</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --text: #19233b;
+      --muted: #667389;
+      --accent: #4b5cf0;
+      --accent-dark: #3948cf;
+      --card: #ffffff;
+      --border: #e6eaf2;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: Arial, Helvetica, sans-serif; line-height: 1.5; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .container { width: min(1120px, calc(100% - 36px)); margin: 0 auto; }
+
+    .site-header { background: white; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 78px; }
+    .logo { font-size: 25px; font-weight: 800; letter-spacing: -.7px; }
+    .logo span { color: var(--accent); }
+    .nav { display: flex; align-items: center; gap: 28px; color: #43506b; font-size: 15px; }
+    .nav a:hover, .footer-links a:hover { color: var(--accent); }
+    .cart-button { border: 0; background: #edf0ff; color: var(--accent-dark); padding: 11px 16px; border-radius: 12px; font-weight: 700; }
+    .cart-count { display: inline-block; min-width: 22px; text-align: center; background: var(--accent); color: white; border-radius: 9px; margin-left: 5px; }
+
+    .hero { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; overflow: hidden; gap: 16px; margin-top: 30px; background: linear-gradient(120deg, #25348f, #5968ef); border-radius: 24px; color: white; min-height: 290px; }
+    .hero-content { padding: 46px; }
+    .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 2px; opacity: .8; text-transform: uppercase; }
+    .hero h1 { font-size: clamp(29px, 4vw, 46px); line-height: 1.12; margin: 12px 0; }
+    .hero p { color: #e1e6ff; max-width: 480px; }
+    .primary-link { display: inline-block; background: white; color: #2b3ec7; padding: 12px 20px; border-radius: 11px; font-weight: 700; margin-top: 10px; }
+    .hero-art { text-align: center; font-size: clamp(105px, 19vw, 205px); filter: drop-shadow(0 25px 20px #11194b55); transform: rotate(-12deg); }
+
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin: 54px 0 22px; }
+    .section-heading h2 { font-size: 29px; margin: 0 0 5px; }
+    .section-heading p { color: var(--muted); margin: 0; }
+    .search { background: white; border: 1px solid var(--border); border-radius: 11px; padding: 11px 14px; min-width: 240px; outline-color: var(--accent); }
+
+    .products { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .product-card { border: 1px solid var(--border); background: var(--card); border-radius: var(--radius); overflow: hidden; transition: transform .2s, box-shadow .2s; }
+    .product-card:hover { transform: translateY(-4px); box-shadow: 0 14px 28px #16234912; }
+    .product-picture { height: 190px; display: grid; place-items: center; font-size: 90px; }
+    .lavender { background: #eef0ff; }
+    .mint { background: #e5f7f3; }
+    .peach { background: #fff0e8; }
+    .blue { background: #eaf5ff; }
+    .yellow { background: #fff8df; }
+    .pink { background: #fcebf7; }
+    .product-details { padding: 20px; }
+    .category { font-size: 12px; text-transform: uppercase; letter-spacing: 1.1px; color: var(--muted); font-weight: 700; }
+    .product-details h3 { font-size: 19px; margin: 8px 0; }
+    .description { min-height: 44px; margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    .product-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .price { font-size: 21px; font-weight: 800; white-space: nowrap; }
+    .buy-button { border: 0; padding: 11px 16px; border-radius: 10px; color: white; background: var(--accent); font-weight: 700; }
+    .buy-button:hover { background: var(--accent-dark); }
+    .empty { color: var(--muted); text-align: center; padding: 30px; }
+
+    .about { margin: 56px 0; border-radius: 18px; padding: 28px 32px; background: #e8ecff; }
+    .about h2 { margin: 0 0 6px; }
+    .about p { margin: 0; color: #475478; }
+    .site-footer { background: #19233b; color: white; padding: 38px 0; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 30px; }
+    .footer-inner p { margin: 6px 0 0; color: #aeb8ce; font-size: 14px; }
+    .footer-links { display: flex; gap: 25px; color: #d3daf0; font-size: 14px; }
+    .toast { position: fixed; right: 20px; bottom: 20px; background: #1d2c53; color: white; border-radius: 12px; padding: 13px 18px; box-shadow: 0 10px 24px #0002; opacity: 0; transform: translateY(10px); transition: .2s; pointer-events: none; }
+    .toast.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 850px) {
+      .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero-content { padding: 32px; }
+      .nav { gap: 15px; }
+    }
+    @media (max-width: 600px) {
+      .header-inner { min-height: 68px; flex-wrap: wrap; padding: 12px 0; }
+      .nav { order: 3; width: 100%; justify-content: center; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-art { display: none; }
+      .hero-content { padding: 32px 26px; }
+      .section-heading { align-items: stretch; flex-direction: column; }
+      .search { width: 100%; }
+      .products { grid-template-columns: 1fr; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="#home">Tech<span>Shop</span></a>
+      <nav class="nav" aria-label="Главное меню">
+        <a href="#home">Главная</a>
+        <a href="#catalog">Каталог</a>
+        <a href="#about">О магазине</a>
+      </nav>
+      <button class="cart-button" id="cart-button" type="button" aria-label="Корзина">
+        Корзина <span class="cart-count" id="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container" id="home">
+    <section class="hero">
+      <div class="hero-content">
+        <div class="eyebrow">Техника на каждый день</div>
+        <h1>Технологии ближе, чем кажется</h1>
+        <p>Смартфоны, аксессуары и гаджеты для работы, учёбы и отдыха.</p>
+        <a class="primary-link" href="#catalog">Смотреть товары</a>
+      </div>
+      <div class="hero-art" aria-hidden="true">💻</div>
+    </section>
+
+    <section id="catalog" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="catalog-title">Каталог товаров</h2>
+          <p>Выберите то, что подходит именно вам</p>
+        </div>
+        <input class="search" id="search" type="search" placeholder="Поиск товара..." aria-label="Поиск товара">
+      </div>
+      <div class="products" id="products">
+        <article class="product-card" data-name="Ноутбук ProBook 15">
+          <div class="product-picture lavender" aria-hidden="true">💻</div>
+          <div class="product-details">
+            <div class="category">Компьютеры</div>
+            <h3>Ноутбук ProBook 15</h3>
+            <p class="description">Для учёбы, работы и повседневных задач.</p>
+            <div class="product-bottom"><span class="price">49 990 ₽</span><button class="buy-button" type="button">В корзину</button></div>
+          </div>
+        </article>
+        <article class="product-card" data-name="Наушники SoundMax">
+          <div class="product-picture mint" aria-hidden="true">🎧</div>
+          <div class="product-details">
+            <div class="category">Аудио</div>
+            <h3>Наушники SoundMax</h3>
+            <p class="description">Беспроводной звук и удобная посадка.</p>
+            <div class="product-bottom"><span class="price">3 490 ₽</span><button class="buy-button" type="button">В корзину</button></div>
+          </div>
+        </article>
+        <article class="product-card" data-name="Смартфон Nova X">
+          <div class="product-picture peach" aria-hidden="true">📱</div>
+          <div class="product-details">
+            <div class="category">Смартфоны</div>
+            <h3>Смартфон Nova X</h3>
+            <p class="description">Яркий экран и камера для ваших идей.</p>
+            <div class="product-bottom"><span class="price">24 990 ₽</span><button class="buy-button" type="button">В корзину</button></div>
+          </div>
+        </article>
+        <article class="product-card" data-name="Клавиатура KeyBoard">
+          <div class="product-picture blue" aria-hidden="true">⌨️</div>
+          <div class="product-details">
+            <div class="category">Периферия</div>
+            <h3>Клавиатура KeyBoard</h3>
+            <p class="description">Компактная модель для комфортной печати.</p>
+            <div class="product-bottom"><span class="price">2 790 ₽</span><button class="buy-button" type="button">В корзину</button></div>
+          </div>
+        </article>
+        <article class="product-card" data-name="Умные часы FitWatch">
+          <div class="product-picture yellow" aria-hidden="true">⌚</div>
+          <div class="product-details">
+            <div class="category">Гаджеты</div>
+            <h3>Умные часы FitWatch</h3>
+            <p class="description">Уведомления и активность всегда под рукой.</p>
+            <div class="product-bottom"><span class="price">5 990 ₽</span><button class="buy-button" type="button">В корзину</button></div>
+          </div>
+        </article>
+        <article class="product-card" data-name="Игровая мышь ClickPro">
+          <div class="product-picture pink" aria-hidden="true">🖱️</div>
+          <div class="product-details">
+            <div class="category">Периферия</div>
+            <h3>Игровая мышь ClickPro</h3>
+            <p class="description">Точный сенсор и удобная форма корпуса.</p>
+            <div class="product-bottom"><span class="price">1 890 ₽</span><button class="buy-button" type="button">В корзину</button></div>
+          </div>
+        </article>
+      </div>
+      <p class="empty" id="empty" hidden>По вашему запросу товары не найдены.</p>
+    </section>
+
+    <section class="about" id="about">
+      <h2>О магазине</h2>
+      <p>TechShop — учебный макет интернет-магазина электроники. Здесь можно изучить каталог, найти товар и добавить его в корзину.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><a class="logo" href="#home">Tech<span>Shop</span></a><p>© 2026 TechShop. Учебный проект.</p></div>
+      <div class="footer-links"><a href="#catalog">Каталог</a><a href="#about">О нас</a><a href="mailto:info@techshop.example">Контакты</a></div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    const countElement = document.getElementById('cart-count');
+    const toast = document.getElementById('toast');
+    const cards = [...document.querySelectorAll('.product-card')];
+    let cartCount = 0;
+    let toastTimer;
+
+    function showMessage(message) {
+      toast.textContent = message;
+      toast.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('visible'), 2200);
+    }
+
+    cards.forEach(card => {
+      card.querySelector('.buy-button').addEventListener('click', () => {
+        cartCount += 1;
+        countElement.textContent = cartCount;
+        showMessage(`Добавлено: ${card.dataset.name}`);
+      });
+    });
+
+    document.getElementById('cart-button').addEventListener('click', () => {
+      showMessage(`В корзине товаров: ${cartCount}`);
+    });
+
+    document.getElementById('search').addEventListener('input', event => {
+      const query = event.target.value.trim().toLowerCase();
+      let visible = 0;
+      cards.forEach(card => {
+        const match = card.dataset.name.toLowerCase().includes(query);
+        card.hidden = !match;
+        if (match) visible += 1;
+      });
+      document.getElementById('empty').hidden = visible !== 0;
+    });
+  </script>
+</body>
+</html>
